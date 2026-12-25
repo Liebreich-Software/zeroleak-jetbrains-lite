@@ -1,0 +1,70 @@
+<idea-plugin>
+    <id>com.liebreichsoftware.zeroleak.lite</id>
+    <name>ZeroLeak Secret &amp; PII Guard Lite</name>
+    <vendor email="support@liebreichsoftware.com" url="https://liebreichsoftware.com">Liebreich Software</vendor>
+
+    <!-- Universal JetBrains IDE compatibility: IntelliJ IDEA, PyCharm, WebStorm, Rider, GoLand, PhpStorm, CLion, Android Studio -->
+    <depends>com.intellij.modules.platform</depends>
+
+    <!-- FREE 0-MoR Lite Edition: intentionally NO <product-descriptor> -->
+
+    <description><![CDATA[
+        <p><strong>ZeroLeak Secret &amp; PII Guard Lite</strong> is a <strong>100% free, offline, zero-egress</strong> EU PII and cloud secrets inspection, 1-click redaction, and pre-commit gate plugin for all JetBrains IDEs — no account, no license key, and no cloud upload required.</p>
+        <h3>100% Physical Zero-Egress</h3>
+        <ul>
+            <li>Runs strictly inside your local JVM with <strong>zero network calls</strong>, zero telemetry, zero external servers, and zero third-party runtime dependencies.</li>
+            <li>Audit reports and tool windows store <strong>zero plaintext PII or secrets</strong> — only salted HMAC-SHA256 fingerprints and masked previews (e.g., <code>DE89••••••••••••0130</code>).</li>
+        </ul>
+        <h3>18 Deterministic Detection Rules (Zero AI Hallucination)</h3>
+        <ul>
+            <li><strong>EU &amp; Global PII:</strong> ISO 13616 IBAN (88 countries, Mod-97-10), German Steuer-ID (BZSt ISO/IEC 7064 Mod-11,10), Payment Cards (PCI IIN/BIN + Luhn + anti-phone/order context guard), US SSN (SSA allocation rules), EU National Passports (context-anchored), Personal Emails (with domain allowlist), EU/US Phone Numbers.</li>
+            <li><strong>Cloud &amp; API Secrets:</strong> Multi-line PEM/OpenSSH/PGP Private Keys, AWS Access &amp; Secret Keys, Stripe Live Keys (<code>sk_live_</code>/<code>rk_live_</code>), GitHub Tokens (<code>ghp_</code>/<code>github_pat_</code>), OpenAI API Keys (<code>sk-proj-</code>), Slack Tokens (<code>xox*</code>/<code>xapp-</code>), GCP/Firebase API Keys (<code>AIza...</code>), Database Connection URIs with embedded passwords, JWTs, High-Entropy Bearer Secrets.</li>
+        </ul>
+        <h3>Developer &amp; GDPR Art. 32 Workflow</h3>
+        <ul>
+            <li><strong>Live Editor Inspection:</strong> Highlights secrets and EU PII while typing across source code, <code>.env</code>, <code>.json</code>, <code>.yml</code>, <code>.sql</code>, <code>.csv</code>, <code>.md</code>, <code>.xml</code>, and config files.</li>
+            <li><strong>1-Click Quick-Fix Redaction:</strong> Replace individual matches or all matches in a file with <code>[REDACTED:...]</code> while preserving surrounding syntax and formatting.</li>
+            <li><strong>Pre-Commit VCS Gate:</strong> Optional checkbox in the JetBrains Commit Tool Window to stop secrets and EU PII before they enter Git history.</li>
+            <li><strong>Zero-Plaintext GDPR Art. 32 Audit CSV + SHA-256 Seal:</strong> Exports OWASP formula-injection-hardened RFC-4180 CSV reports sealed with <code>ZEROLEAK_JETBRAINS_AUDIT_SEAL_V1</code>.</li>
+        </ul>
+        <p><em>Free Lite Edition (zero account or license required). Need organization-wide JetBrains license seats and priority team support? Upgrade to <a href="https://plugins.jetbrains.com/plugin/37129-zeroleak-secret--pii-guard">ZeroLeak Secret &amp; PII Guard Pro</a> or explore Liebreich Software's EU Compliance Suite at <a href="https://liebreichsoftware.com/apps/#jetbrains-marketplace">liebreichsoftware.com/apps</a> (all German B2B service packages quoted as final prices per &sect; 19 UStG, no VAT charged).</em></p>
+    ]]></description>
+
+    <change-notes><![CDATA[
+        <h3>1.0.0</h3>
+        <ul>
+            <li>Initial free 0-MoR Lite release across all JetBrains IDEs (<code>since-build 242</code>, no upper bound, zero license gate).</li>
+            <li>18 deterministic EU PII &amp; cloud secret validators with 100% local zero-egress JVM execution.</li>
+            <li>Live multi-language editor inspection, 1-click single and file-wide redaction quick-fixes, pre-commit VCS gate, and zero-plaintext SHA-256 GDPR Art. 32 audit export.</li>
+            <li>Optional 1-click browser links to ZeroLeak Pro (#37129) and Liebreich Compliance Suite (zero automatic network calls).</li>
+        </ul>
+    ]]></change-notes>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <localInspection shortName="ZeroLeakSecretAndPiiLite"
+                         displayName="ZeroLeak Lite: Secret &amp; EU PII Exposure"
+                         groupName="Security &amp; GDPR (ZeroLeak Lite)"
+                         enabledByDefault="true"
+                         level="WARNING"
+                         implementationClass="com.liebreichsoftware.zeroleak.intellij.ZeroLeakInspection"/>
+
+        <toolWindow id="ZeroLeak Guard Lite"
+                    secondary="true"
+                    anchor="bottom"
+                    icon="/META-INF/pluginIcon.svg"
+                    factoryClass="com.liebreichsoftware.zeroleak.intellij.ZeroLeakToolWindowFactory"/>
+
+        <checkinHandlerFactory implementation="com.liebreichsoftware.zeroleak.intellij.ZeroLeakCheckinHandlerFactory"/>
+    </extensions>
+
+    <actions>
+        <action id="com.liebreichsoftware.zeroleak.lite.ProjectAuditAction"
+                class="com.liebreichsoftware.zeroleak.intellij.ProjectAuditAction"
+                text="ZeroLeak Lite: Run Project Secret &amp; PII Audit (GDPR Art. 32)"
+                description="Scan project files locally with zero network egress and export an OWASP-safe SHA-256 GDPR Art. 32 CSV audit report."
+                icon="/META-INF/pluginIcon.svg">
+            <add-to-group group-id="ToolsMenu" anchor="last"/>
+            <add-to-group group-id="ProjectViewPopupMenu" anchor="last"/>
+        </action>
+    </actions>
+</idea-plugin>
