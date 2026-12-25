@@ -21,6 +21,7 @@ GRADLE_WRAPPER_PROPS = ROOT / "gradle" / "wrapper" / "gradle-wrapper.properties"
 INSPECTION_HTML = ROOT / "src" / "main" / "resources" / "inspectionDescriptions" / "ZeroLeakSecretAndPiiLite.html"
 
 USTG_FORBIDDEN_RE = re.compile(r"\b(?:zzgl\.|netto|plus\s+vat|excl\.\s+vat|eur\s+net)\b", re.IGNORECASE)
+DEPRECATED_API_RE = re.compile(r"\bReadAction\.(?:run|compute)\s*\(")
 
 
 def check_balanced_delimiters(path: Path) -> list[str]:
@@ -142,8 +143,8 @@ def verify_gradle_config() -> list[str]:
     build_text = BUILD_GRADLE.read_text(encoding="utf-8")
     props_text = GRADLE_PROPS.read_text(encoding="utf-8")
     wrapper_text = GRADLE_WRAPPER_PROPS.read_text(encoding="utf-8")
-    if "pluginVersion=1.0.0" not in props_text:
-        errors.append("gradle.properties must declare pluginVersion=1.0.0")
+    if "pluginVersion=1.0.1" not in props_text:
+        errors.append("gradle.properties must declare pluginVersion=1.0.1")
     if "pluginSinceBuild=242" not in props_text:
         errors.append("gradle.properties must declare pluginSinceBuild=242")
     if "pluginUntilBuild=" in props_text:
@@ -167,6 +168,8 @@ def verify_java_files() -> tuple[dict[str, int], list[str]]:
             if not m or m.group(1) != rel_pkg:
                 errors.append(f"{f.name}: package mismatch (expected {rel_pkg})")
             errors.extend(check_balanced_delimiters(f))
+            if base == SRC_MAIN_JAVA and DEPRECATED_API_RE.search(text):
+                errors.append(f"{f.name}: uses IntelliJ 2026.1+ deprecated ReadAction.run/compute API")
     junit_test_count = sum(
         len(re.findall(r"^\s*@Test\b", f.read_text(encoding="utf-8"), re.MULTILINE))
         for f in test_files

@@ -73,20 +73,25 @@ public final class ProjectAuditAction extends AnAction implements DumbAware {
                 indicator.setText("Collecting project files...");
 
                 String basePath = project.getBasePath();
-                List<VirtualFile> candidates = new ArrayList<>();
-
-                ReadAction.run(() -> ProjectFileIndex.getInstance(project).iterateContent(vFile -> {
-                    if (indicator.isCanceled()) {
-                        return false;
-                    }
-                    if (!vFile.isDirectory()) {
-                        String rel = toRelativePath(basePath, vFile);
-                        if (ZeroLeakFileFilter.isScannable(rel, vFile.getLength(), vFile.getFileType().isBinary())) {
-                            candidates.add(vFile);
+                List<VirtualFile> candidates = ReadAction.nonBlocking(() -> {
+                    List<VirtualFile> found = new ArrayList<>();
+                    ProjectFileIndex.getInstance(project).iterateContent(vFile -> {
+                        if (indicator.isCanceled()) {
+                            return false;
                         }
-                    }
-                    return true;
-                }));
+                        if (!vFile.isDirectory()) {
+                            String rel = toRelativePath(basePath, vFile);
+                            if (ZeroLeakFileFilter.isScannable(rel, vFile.getLength(), vFile.getFileType().isBinary())) {
+                                found.add(vFile);
+                            }
+                        }
+                        return true;
+                    });
+                    return found;
+                }).expireWith(project).executeSynchronously();
+                if (candidates == null) {
+                    return;
+                }
 
                 String salt = ZeroLeakAuditService.getInstance(project).getProjectSalt();
                 String nowIso = Instant.now().toString();
@@ -102,13 +107,16 @@ public final class ProjectAuditAction extends AnAction implements DumbAware {
                     indicator.setFraction((double) (i + 1) / Math.max(1, candidates.size()));
                     indicator.setText2("Scanning " + relPath);
 
-                    String content = ReadAction.compute(() -> {
+                    String content = ReadAction.nonBlocking(() -> {
+                        if (!vFile.isValid()) {
+                            return null;
+                        }
                         try {
                             return VfsUtilCore.loadText(vFile);
                         } catch (IOException ex) {
                             return null;
                         }
-                    });
+                    }).expireWith(project).executeSynchronously();
                     if (content == null || content.isBlank()) {
                         continue;
                     }
