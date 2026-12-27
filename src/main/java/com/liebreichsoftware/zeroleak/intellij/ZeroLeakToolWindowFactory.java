@@ -17,6 +17,7 @@ import com.liebreichsoftware.zeroleak.domain.ScanFinding;
 import com.liebreichsoftware.zeroleak.domain.Severity;
 import org.jetbrains.annotations.NotNull;
 
+import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -34,6 +35,11 @@ import java.util.List;
  * and double-click navigation to exact file:line locations.
  */
 public final class ZeroLeakToolWindowFactory implements ToolWindowFactory, DumbAware {
+
+    public static final String NIS2_AUDIT_199_URL =
+            "https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=nis2-199&src=jb-zl-lite";
+    public static final String QUICK_FIX_39_URL =
+            "https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=quick-fix-39&src=jb-zl-lite";
 
     private static final String[] COLUMNS = {
             "Severity",
@@ -102,8 +108,46 @@ public final class ZeroLeakToolWindowFactory implements ToolWindowFactory, DumbA
             }
         });
 
+        JPanel findingBridgeBar = new JPanel(new BorderLayout(8, 0));
+        findingBridgeBar.setBorder(BorderFactory.createEmptyBorder(4, 6, 4, 6));
+        JLabel findingBridgeLabel = new JLabel(
+                "Secret / PII findings detected. Optional click-only checks (zero automatic network calls):"
+        );
+        JPanel findingBridgeBtns = new JPanel(new FlowLayout(FlowLayout.RIGHT, 6, 0));
+        JButton nis2Btn = new JButton("NIS2/Security Check (€199)");
+        nis2Btn.setToolTipText(
+                "Optional NIS2 & security baseline audit (€199 — Steuerbefreiung für Kleinunternehmer gemäß § 19 UStG.)"
+        );
+        JButton quickFixBtn = new JButton("Quick-Fix Check (€39)");
+        quickFixBtn.setToolTipText(
+                "Optional targeted quick-fix check (€39 — Steuerbefreiung für Kleinunternehmer gemäß § 19 UStG.)"
+        );
+        nis2Btn.addActionListener(e -> BrowserUtil.browse(NIS2_AUDIT_199_URL));
+        quickFixBtn.addActionListener(e -> BrowserUtil.browse(QUICK_FIX_39_URL));
+        findingBridgeBtns.add(quickFixBtn);
+        findingBridgeBtns.add(nis2Btn);
+        findingBridgeBar.add(findingBridgeLabel, BorderLayout.CENTER);
+        findingBridgeBar.add(findingBridgeBtns, BorderLayout.EAST);
+        findingBridgeBar.setVisible(false);
+
+        table.getSelectionModel().addListSelectionListener(ev -> {
+            if (ev.getValueIsAdjusting()) {
+                return;
+            }
+            int viewRow = table.getSelectedRow();
+            if (viewRow < 0) {
+                return;
+            }
+            int modelRow = table.convertRowIndexToModel(viewRow);
+            if (modelRow >= 0 && modelRow < displayedFindings.size()) {
+                ScanFinding sel = displayedFindings.get(modelRow);
+                findingBridgeLabel.setText("Selected [" + sel.ruleName() + "] — optional click-only checks (0 automatic network calls):");
+            }
+        });
+
         root.add(topBar, BorderLayout.NORTH);
         root.add(new JBScrollPane(table), BorderLayout.CENTER);
+        root.add(findingBridgeBar, BorderLayout.SOUTH);
 
         Runnable render = () -> {
             ZeroLeakAuditService.AuditSnapshot snap = ZeroLeakAuditService.getInstance(project).getLatestSnapshot();
@@ -128,6 +172,7 @@ public final class ZeroLeakToolWindowFactory implements ToolWindowFactory, DumbA
             }
 
             if (snap.generatedAtIso().isEmpty()) {
+                findingBridgeBar.setVisible(false);
                 statusLabel.setText("ZeroLeak Secret & PII Guard Lite (Free · 100% Local Zero-Egress) | Ready.");
             } else {
                 String shortSeal = snap.sealSha256().length() >= 12
@@ -137,6 +182,14 @@ public final class ZeroLeakToolWindowFactory implements ToolWindowFactory, DumbA
                         + " | Findings: " + snap.findings().size()
                         + " (Critical: " + critical + ", High: " + high + ", Medium: " + medium + ")"
                         + " | Seal SHA-256: " + shortSeal + "...");
+                if (!snap.findings().isEmpty()) {
+                    findingBridgeLabel.setText("Found " + snap.findings().size()
+                            + " secret / PII finding(s) (Critical: " + critical + ", High: " + high
+                            + "). Optional click-only checks (0 automatic network calls):");
+                    findingBridgeBar.setVisible(true);
+                } else {
+                    findingBridgeBar.setVisible(false);
+                }
             }
         };
 

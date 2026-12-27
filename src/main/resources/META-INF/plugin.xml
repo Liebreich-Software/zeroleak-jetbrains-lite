@@ -27,10 +27,14 @@
             <li><strong>Pre-Commit VCS Gate:</strong> Optional checkbox in the JetBrains Commit Tool Window to stop secrets and EU PII before they enter Git history.</li>
             <li><strong>Zero-Plaintext GDPR Art. 32 Audit CSV + SHA-256 Seal:</strong> Exports OWASP formula-injection-hardened RFC-4180 CSV reports sealed with <code>ZEROLEAK_JETBRAINS_AUDIT_SEAL_V1</code>.</li>
         </ul>
-        <p><em>Free Lite Edition (zero account or license required). Need organization-wide JetBrains license seats and priority team support? Upgrade to <a href="https://plugins.jetbrains.com/plugin/37129-zeroleak-secret--pii-guard">ZeroLeak Secret &amp; PII Guard Pro</a> or explore Liebreich Software's EU Compliance Suite at <a href="https://liebreichsoftware.com/apps/#jetbrains-marketplace">liebreichsoftware.com/apps</a> (all German B2B service packages quoted as final prices per &sect; 19 UStG, no VAT charged).</em></p>
+        <p><em>Free Lite Edition (zero account or license required). Need organization-wide JetBrains license seats and priority team support? Upgrade to <a href="https://plugins.jetbrains.com/plugin/37129-zeroleak-secret--pii-guard">ZeroLeak Secret &amp; PII Guard Pro</a>, book an optional <a href="https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=quick-fix-39&amp;src=jb-zl-lite">Quick-Fix Check (&euro;39)</a> or <a href="https://liebreichsoftware.com/tools/de/audit-beauftragen/?paket=nis2-199&amp;src=jb-zl-lite">NIS2/Security Check (&euro;199)</a>, or explore Liebreich Software's EU Compliance Suite at <a href="https://liebreichsoftware.com/apps/#jetbrains-marketplace">liebreichsoftware.com/apps</a> (Steuerbefreiung f&uuml;r Kleinunternehmer gem&auml;&szlig; &sect; 19 UStG.).</em></p>
     ]]></description>
 
     <change-notes><![CDATA[
+        <h3>1.0.2</h3>
+        <ul>
+            <li><strong>Contextual Finding Actions (Click-Only, Zero Auto-Egress):</strong> When secret or PII findings are detected, the tool window displays optional click-only shortcuts to the <em>Quick-Fix Check (&euro;39, Steuerbefreiung f&uuml;r Kleinunternehmer gem&auml;&szlig; &sect; 19 UStG.)</em> and <em>NIS2/Security Check (&euro;199, Steuerbefreiung f&uuml;r Kleinunternehmer gem&auml;&szlig; &sect; 19 UStG.)</em> with <code>jb-zl-lite</code> attribution. Clean scans stay uncluttered with zero automatic network calls.</li>
+        </ul>
         <h3>1.0.1</h3>
         <ul>
             <li>Migrated background project audit and pre-commit file reads off IntelliJ Platform 2026.1+ deprecated <code>ReadAction.run</code>/<code>ReadAction.compute</code> APIs to cancellable <code>ReadAction.nonBlocking(...).expireWith(project).executeSynchronously()</code> and direct VFS reads (0 deprecated API usages across IntelliJ IDEA 2024.2 through 2026.3+).</li>
