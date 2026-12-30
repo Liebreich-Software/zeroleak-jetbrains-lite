@@ -31,7 +31,7 @@
 ## Upgrade & Enterprise Compliance Suite
 - **Team & Enterprise IDE Seats:** [ZeroLeak Secret & PII Guard Pro on JetBrains Marketplace (#37129)](https://plugins.jetbrains.com/plugin/37129-zeroleak-secret--pii-guard)
 - **Jira & Confluence Zero-Egress Scanners:** [ZeroLeak for Jira](https://marketplace.atlassian.com/apps/462330006/) · [ZeroLeak for Confluence](https://marketplace.atlassian.com/apps/4030963331/) (Free ≤10 users, *Runs on Atlassian*)
-- **Full JetBrains Plugin Hub (7/7 Plugins):** [liebreichsoftware.com/apps/jetbrains/](https://liebreichsoftware.com/apps/jetbrains/) — direct German B2B service packages are quoted as final prices per § 19 UStG (Endpreise gemäß § 19 UStG, keine Umsatzsteuer ausgewiesen).
+- **Full JetBrains Plugin Hub (8/8 Plugins):** [liebreichsoftware.com/apps/jetbrains/](https://liebreichsoftware.com/apps/jetbrains/) — direct German B2B service packages are quoted as final prices per § 19 UStG (Endpreise gemäß § 19 UStG, keine Umsatzsteuer ausgewiesen).
 
 ## Build & Verify
 ```bash
